@@ -1,0 +1,11 @@
+services:
+  web:
+    image: nginx:alpine-slim
+    ports:
+      - "8080:80"
+  visitor:
+    image: alpine:3.22
+    command: sh -c "while true; do wget -qO- http://web | grep title; sleep 5; done"
+    stop_grace_period: 1s
+    depends_on:
+      - web

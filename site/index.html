@@ -3,22 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ブラウザで動くコンテナ</title>
-  <!-- GitHub Pages では付けられない COOP/COEP ヘッダーを補う。初回だけ自動で再読み込みされる -->
-  <script src="./coi-serviceworker.js"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@4.17.0/css/xterm.css">
+  <title>Docker はじめの一歩 | ブラウザで動かして覚える</title>
+  <meta name="description" content="インストール不要。ブラウザの中で本物のDockerを動かしながら、基本操作を一通り練習できます。">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./vendor/xterm.css">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <main>
-    <h1>ブラウザで動くコンテナ</h1>
-    <p>Alpine LinuxのコンテナをWebAssemblyで動かします。処理はすべてこのブラウザの中で行われ、再読み込みすると初期状態に戻ります。</p>
-    <p id="status" role="status">準備しています…</p>
-    <progress id="progress" max="1" value="0" aria-label="ダウンロードの進み具合"></progress>
-    <div class="scroll"><div id="terminal"></div></div>
-  </main>
-  <script src="https://cdn.jsdelivr.net/npm/xterm@4.17.0/lib/xterm.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xterm-pty@0.9.4/index.js"></script>
-  <script src="./app.js"></script>
+  <header>
+    <h1>Docker はじめの一歩</h1>
+    <label class="lesson-pick">レッスン <select id="lesson-select"></select></label>
+    <button id="reset" type="button">環境を最初に戻す</button>
+  </header>
+  <div class="layout">
+    <main id="lesson" aria-live="polite"></main>
+    <div class="lab">
+      <section class="term" aria-label="ターミナル">
+        <div id="status" role="status"><span id="status-text">準備しています…</span><progress id="progress" max="1" value="0" aria-label="読み込みの進み具合"></progress></div>
+        <div id="terminal"></div>
+      </section>
+      <section class="help">
+        <div role="tablist" aria-label="ヘルプ">
+          <button role="tab" id="tab-explain" aria-controls="explain" aria-selected="true" type="button">結果の読み方</button>
+          <button role="tab" id="tab-cheat" aria-controls="cheat" aria-selected="false" type="button">チートシート</button>
+        </div>
+        <div id="explain" role="tabpanel" aria-labelledby="tab-explain" aria-live="polite" tabindex="0"></div>
+        <div id="cheat" role="tabpanel" aria-labelledby="tab-cheat" tabindex="0" hidden></div>
+      </section>
+    </div>
+  </div>
+  <script src="./vendor/xterm.js"></script>
+  <script src="./vendor/addon-fit.js"></script>
+  <script src="./vendor/libv86.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

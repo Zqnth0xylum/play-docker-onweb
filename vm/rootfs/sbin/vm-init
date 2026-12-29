@@ -1,0 +1,19 @@
+#!/bin/sh
+# OpenRC を使わず、学習に必要なものだけを起動する。
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+mount -o remount,rw /
+mount -t proc proc /proc 2>/dev/null
+mount -t sysfs sysfs /sys 2>/dev/null
+mount -t devtmpfs dev /dev 2>/dev/null
+mkdir -p /dev/pts /dev/shm
+mount -t devpts devpts /dev/pts 2>/dev/null
+mount -t tmpfs shm /dev/shm 2>/dev/null
+mount -t tmpfs tmpfs /run
+mount -t tmpfs tmpfs /tmp
+mount -t cgroup2 cgroup2 /sys/fs/cgroup
+for m in virtio_pci virtio_console overlay bridge br_netfilter veth; do modprobe $m; done
+hostname -F /etc/hostname
+ip link set lo up
+sysctl -qw net.ipv4.ip_forward=1 kernel.printk="1 1 1 1"
+docker-registry serve /etc/registry.yml >/var/log/registry.log 2>&1 &
+dockerd >/var/log/dockerd.log 2>&1 &

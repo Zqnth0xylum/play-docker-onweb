@@ -1,2 +1,4 @@
 dist/
 .build/
+vm/out/
+node_modules/
