@@ -12,7 +12,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--text);
+body { margin: 0; height: var(--view-height, 100dvh); overflow: hidden; display: flex; flex-direction: column; background: var(--bg); color: var(--text);
   font: 15px/1.75 system-ui, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; }
 code, .cmd { font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; font-size: .92em; }
 code { background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
@@ -47,11 +47,11 @@ ol.steps { list-style: none; margin: 16px 0; padding: 0; }
 .finished p:last-child { margin: 0; }
 summary { cursor: pointer; color: var(--accent); }
 
-.lab { display: grid; grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); min-width: 0; min-height: 0; }
+.lab { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); min-width: 0; min-height: 0; }
 .term { display: flex; flex-direction: column; min-height: 0; background: #0d1117; color: #e6edf3; }
 #status { display: flex; align-items: center; gap: 12px; padding: 4px 12px; font-size: .87rem; border-bottom: 1px solid #2b323b; }
 #progress { flex: 1; max-width: 240px; }
-#terminal { flex: 1; min-height: 0; padding: 8px 0 4px 10px; }
+#terminal { flex: 1; min-height: 0; min-width: 0; overflow: hidden; padding: 8px 0 4px 10px; }
 .help { display: flex; flex-direction: column; min-height: 0; background: var(--panel); }
 [role=tablist] { display: flex; gap: 4px; padding: 0 12px; border-bottom: 1px solid var(--line); }
 [role=tab] { border: 0; border-radius: 0; background: none; padding: 8px 10px; border-bottom: 3px solid transparent; color: var(--muted); }
@@ -71,12 +71,31 @@ summary { cursor: pointer; color: var(--accent); }
 #cheat .row button { text-align: left; border: 0; background: var(--code); overflow-wrap: anywhere; }
 #cheat .row button:hover { outline: 1px solid var(--accent); }
 
-@media (max-width: 860px) {
-  body { height: auto; }
-  h1 { width: 100%; }
+#tab-lesson { display: none; }
+/* 小さい文字の入力欄に触れると iOS が画面を拡大するのを防ぐ */
+@media (pointer: coarse) { select, input, .xterm .xterm-helper-textarea { font-size: 16px !important; } }
+
+/* スマホの縦画面: ページは動かさず、上にターミナル、下にタブで切り替える欄を置く（条件は app.js と揃える） */
+@media (max-width: 600px), (max-width: 860px) and (min-height: 500px) {
+  body { position: fixed; inset: var(--view-top, 0) 0 auto; }
+  header { flex-wrap: nowrap; padding: 6px 10px; }
+  header button { flex: none; }
+  h1, .lesson-pick span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lesson-pick { flex: 1; }
+  .lesson-pick select { width: 100%; }
   .layout { display: flex; flex-direction: column; }
-  main { border-right: 0; padding-bottom: 16px; overflow: visible; }
-  .lab { display: contents; }
-  .term { order: -1; height: 45dvh; position: sticky; top: 0; z-index: 1; }
-  .help { border-top: 1px solid var(--line); }
+  .lab, .help { display: contents; }
+  .term { order: 1; flex: 9 1 0; }
+  #status { font-size: .8rem; }
+  #status.ready #status-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  [role=tablist] { order: 2; flex: none; padding: 0 4px; background: var(--panel); border-top: 1px solid var(--line); }
+  [role=tab] { flex: 1; padding: 6px 4px; white-space: nowrap; }
+  #tab-lesson { display: block; }
+  #tab-explain.unread::after { content: " ●"; color: var(--accent); }
+  main, [role=tabpanel] { order: 3; flex: 11 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 14px 16px; background: var(--panel); border-right: 0; }
+  body:not([data-tab=lesson]) main { display: none; }
+  main h2 { font-size: 1.1rem; }
+  ol.steps { margin: 8px 0; }
+  .step { padding: 10px 0; }
+  .keyboard header { display: none; }
 }

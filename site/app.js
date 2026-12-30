@@ -19,8 +19,22 @@ let stepNo = 0;
 let vm = null;
 const save = () => { try { localStorage.setItem("docker-lab", JSON.stringify({ lesson: lessonNo, finished: [...finished] })); } catch {} };
 
+// ---- 画面の大きさ（条件は style.css と揃える） ----
+const phone = matchMedia("(max-width: 600px), (max-width: 860px) and (min-height: 500px)");
+// 画面キーボードが出ても、見えている範囲にページ全体を収める。
+const view = window.visualViewport;
+function fitView() {
+  if (!view || view.scale > 1.01) return; // 指で拡大している間は動かさない
+  document.body.style.setProperty("--view-height", `${view.height}px`);
+  document.body.style.setProperty("--view-top", `${view.offsetTop}px`);
+  document.body.classList.toggle("keyboard", innerHeight - view.height > 120);
+}
+view?.addEventListener("resize", fitView);
+view?.addEventListener("scroll", fitView);
+fitView();
+
 // ---- ターミナル ----
-const term = new Terminal({ fontSize: 14, scrollback: 5000, cursorBlink: true, theme: { background: "#0d1117", foreground: "#e6edf3" },
+const term = new Terminal({ fontSize: phone.matches ? 12 : 14, scrollback: 5000, cursorBlink: true, theme: { background: "#0d1117", foreground: "#e6edf3" },
   fontFamily: 'ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace' });
 const fit = new FitAddon.FitAddon();
 term.loadAddon(fit);
@@ -107,6 +121,10 @@ function completeStep() {
   stepNo++;
   if (stepNo >= lessons[lessonNo].steps.length) { finished.add(lessonNo); save(); renderSelect(); }
   renderLesson();
+  showStep();
+}
+
+function showStep() {
   document.querySelector(".step.now, .finished")?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 
@@ -159,6 +177,7 @@ function openLesson(n) {
   save();
   renderSelect();
   renderLesson();
+  if (phone.matches) selectTab("lesson");
   $("lesson").scrollTop = 0;
 }
 
@@ -180,21 +199,28 @@ function showExplanation(result) {
     ].filter(Boolean));
   }
   box.scrollTop = 0;
-  selectTab("explain");
+  // スマホではレッスンと同じ場所に出るので、エラーのときだけ切り替え、ほかは印で知らせる。
+  if (phone.matches && document.body.dataset.tab === "lesson" && !info?.error) $("tab-explain").classList.add("unread");
+  else selectTab("explain");
 }
 
+const tabs = () => (phone.matches ? ["lesson", "explain", "cheat"] : ["explain", "cheat"]);
 function selectTab(name) {
-  for (const t of ["explain", "cheat"]) {
+  if (!tabs().includes(name)) name = "explain";
+  document.body.dataset.tab = name;
+  if (name === "explain") $("tab-explain").classList.remove("unread");
+  for (const t of ["lesson", "explain", "cheat"]) {
     $(`tab-${t}`).setAttribute("aria-selected", String(t === name));
     $(`tab-${t}`).tabIndex = t === name ? 0 : -1;
-    $(t).hidden = t !== name;
+    if (t !== "lesson") $(t).hidden = t !== name; // レッスンの表示は style.css で決める
   }
 }
-for (const t of ["explain", "cheat"]) {
-  $(`tab-${t}`).onclick = () => selectTab(t);
+for (const t of ["lesson", "explain", "cheat"]) {
+  $(`tab-${t}`).onclick = () => { selectTab(t); if (t === "lesson") showStep(); };
   $(`tab-${t}`).onkeydown = (e) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-    const other = t === "explain" ? "cheat" : "explain";
+    const all = tabs();
+    const other = all[(all.indexOf(t) + (e.key === "ArrowRight" ? 1 : all.length - 1)) % all.length];
     selectTab(other);
     $(`tab-${other}`).focus();
   };
@@ -223,7 +249,8 @@ $("explain").append(el("p", { textContent: "コマンドを実行すると、こ
 renderSelect();
 renderLesson();
 renderCheatsheet();
-selectTab("explain");
+selectTab("lesson"); // パソコンでは「結果の読み方」になる
+phone.addEventListener("change", () => { term.options.fontSize = phone.matches ? 12 : 14; selectTab("lesson"); });
 
 // 以前の公開版が登録した Service Worker は使わないので外す。
 navigator.serviceWorker?.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {});
@@ -240,6 +267,7 @@ try {
   resize();
   vm.input("\r");
   ready = true;
+  $("status").classList.add("ready");
   updateStatus();
   renderLesson();
   term.focus();
