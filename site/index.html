@@ -12,7 +12,7 @@
 <body>
   <header>
     <h1>Docker はじめの一歩</h1>
-    <label class="lesson-pick">レッスン <select id="lesson-select"></select></label>
+    <label class="lesson-pick"><span>レッスン</span> <select id="lesson-select" aria-label="レッスン"></select></label>
     <button id="reset" type="button">環境を最初に戻す</button>
   </header>
   <div class="layout">
@@ -24,6 +24,7 @@
       </section>
       <section class="help">
         <div role="tablist" aria-label="ヘルプ">
+          <button role="tab" id="tab-lesson" aria-controls="lesson" aria-selected="false" type="button">レッスン</button>
           <button role="tab" id="tab-explain" aria-controls="explain" aria-selected="true" type="button">結果の読み方</button>
           <button role="tab" id="tab-cheat" aria-controls="cheat" aria-selected="false" type="button">チートシート</button>
         </div>
